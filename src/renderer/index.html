@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>TubeVault</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="titlebar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b7bff"/><stop offset="1" stop-color="#ff5c8a"/></linearGradient></defs>
+        <rect x="2" y="2" width="28" height="28" rx="8" fill="url(#lg)"/>
+        <path d="M13 10.5v8l6.5-4z" fill="#fff"/>
+        <path d="M10 23h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span>TubeVault</span>
+    </div>
+  </header>
+
+  <div class="app">
+    <nav class="sidebar">
+      <button class="nav-item active" data-view="home"><i data-icon="download"></i><span>Descargar</span></button>
+      <button class="nav-item" data-view="queue"><i data-icon="layers"></i><span>Descargas</span><b class="badge" id="badgeQueue" hidden></b></button>
+      <button class="nav-item" data-view="playlists"><i data-icon="playlist"></i><span>Playlists</span><b class="badge dot" id="badgeSync" hidden></b></button>
+      <button class="nav-item" data-view="library"><i data-icon="folder"></i><span>Biblioteca</span></button>
+      <div class="nav-spacer"></div>
+      <button class="nav-item" data-view="settings"><i data-icon="sliders"></i><span>Ajustes</span></button>
+      <div class="sidebar-foot">
+        <div class="speed" id="totalSpeed"></div>
+      </div>
+    </nav>
+
+    <main class="content">
+      <!-- DESCARGAR -->
+      <section class="view active" id="view-home">
+        <div class="hero">
+          <h1>¿Qué quieres descargar?</h1>
+          <p class="muted">Pega el enlace de un video, una playlist o un canal de YouTube.</p>
+          <form class="url-bar" id="urlForm" autocomplete="off">
+            <i data-icon="link"></i>
+            <input id="urlInput" type="text" placeholder="https://www.youtube.com/watch?v=…" spellcheck="false">
+            <button type="button" class="btn ghost" id="pasteBtn" title="Pegar del portapapeles"><i data-icon="clipboard"></i>Pegar</button>
+            <button type="submit" class="btn primary" id="analyzeBtn">Analizar</button>
+          </form>
+          <div class="clip-suggest" id="clipSuggest" hidden></div>
+        </div>
+        <div id="analyzeResult"></div>
+      </section>
+
+      <!-- COLA -->
+      <section class="view" id="view-queue">
+        <div class="view-head">
+          <div>
+            <h2>Descargas</h2>
+            <p class="muted" id="queueSummary"></p>
+          </div>
+          <div class="actions">
+            <button class="btn ghost" id="pauseAllBtn"><i data-icon="pause"></i>Pausar todo</button>
+            <button class="btn ghost" id="resumeAllBtn"><i data-icon="play"></i>Reanudar todo</button>
+            <button class="btn ghost" id="clearBtn"><i data-icon="broom"></i>Limpiar terminadas</button>
+          </div>
+        </div>
+        <div class="tabs" id="jobTabs">
+          <button data-filter="active" class="active">En curso</button>
+          <button data-filter="done">Completadas</button>
+          <button data-filter="failed">Con errores</button>
+          <button data-filter="all">Todas</button>
+        </div>
+        <div class="job-list" id="jobList"></div>
+      </section>
+
+      <!-- PLAYLISTS -->
+      <section class="view" id="view-playlists">
+        <div class="view-head">
+          <div>
+            <h2>Playlists</h2>
+            <p class="muted">Cada playlist se guarda en su propia carpeta y se revisa en busca de videos nuevos.</p>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="checkAllBtn"><i data-icon="refresh"></i>Buscar videos nuevos</button>
+          </div>
+        </div>
+        <div class="sync-panel" id="syncPanel"></div>
+        <div class="pl-grid" id="plList"></div>
+      </section>
+
+      <!-- BIBLIOTECA -->
+      <section class="view" id="view-library">
+        <div class="view-head">
+          <div>
+            <h2>Biblioteca</h2>
+            <p class="muted" id="libSummary"></p>
+          </div>
+          <div class="actions">
+            <button class="btn ghost" id="libOpenRoot"><i data-icon="folder"></i>Abrir carpeta</button>
+            <button class="btn ghost" id="libRefresh"><i data-icon="refresh"></i>Actualizar</button>
+          </div>
+        </div>
+        <div class="lib-toolbar">
+          <label class="search"><i data-icon="search"></i><input id="libSearch" type="text" placeholder="Buscar en la biblioteca…"></label>
+          <select id="libGroup"></select>
+          <div class="lib-selection" id="libSelection" hidden>
+            <span id="libSelCount"></span>
+            <button class="btn danger sm" id="libDeleteSel"><i data-icon="trash"></i>Borrar</button>
+            <button class="btn ghost sm" id="libClearSel">Cancelar</button>
+          </div>
+        </div>
+        <div id="libList"></div>
+      </section>
+
+      <!-- AJUSTES -->
+      <section class="view" id="view-settings">
+        <div class="view-head"><div><h2>Ajustes</h2><p class="muted">Los cambios se guardan automáticamente.</p></div></div>
+        <div id="settingsBody" class="settings"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="setup" id="setup" hidden>
+    <div class="setup-card">
+      <div class="spinner"></div>
+      <h3>Preparando TubeVault</h3>
+      <p class="muted" id="setupText">Descargando el motor de descargas (yt-dlp)…</p>
+      <div class="bar"><span id="setupBar"></span></div>
+    </div>
+  </div>
+
+  <div class="drop-hint" id="dropHint" hidden><div>Suelta el enlace para analizarlo</div></div>
+  <div class="toasts" id="toasts"></div>
+  <div class="modal-wrap" id="modal" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
